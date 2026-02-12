@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ressi Wallet | Mohamed Mustafa Fox - Digital Banking</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- مكتبة jsPDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --bg-deep: #0a0f1d;
+            --accent-blue: #2563eb;
+            --accent-glow: #3b82f6;
+            --accent-blue-light: rgba(37, 99, 235, 0.1);
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --success-green: #10b981;
+            --warning-orange: #f59e0b;
+            --receipt-bg: white;
+            --receipt-text: #1e293b;
+            --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.2);
+            --radius-lg: 28px;
+            --radius-md: 20px;
+            --radius-sm: 14px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+        
+        html[lang="ar"] * {
+            font-family: 'Cairo', sans-serif;
+        }
+        
+        body {
+            background-color: var(--bg-deep);
+            background-image:
+                radial-gradient(circle at 10% 20%, rgba(37, 99, 235, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(37, 99, 235, 0.03) 0%, transparent 40%);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            padding: 20px;
+        }
+        
+        .app-shell {
+            width: 100%;
+            max-width: 440px;
+            height: 95vh;
+            background: rgba(15, 23, 42, 0.97);
+            border: 1px solid var(--glass-border);
+            border-radius: 40px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: var(--shadow-lg);
+            backdrop-filter: blur(25px);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        /* Header */
+        header {
+            padding: 30px 25px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--glass-border);
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .avatar {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, var(--accent-blue), #8b5cf6);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            color: white;
+            font-size: 1.1rem;
+            box-shadow: 0 5px 15px rgba(37, 99, 235, 0.3);
+        }
+        
+        .user-details {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .user-name {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+        
+        .user-username {
+            font-size: 0.75rem;
+            color: var(--accent-blue);
+            font-weight: 500;
+        }
+        
+        .user-status {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            background-color: var(--success-green);
+            border-radius: 50%;
+            display: inline-block;
+        }
+        
+        .logo {
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: var(--text-muted);
+            padding: 8px 16px;
+            background: var(--glass);
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+        }
+        
+        .lang-toggle {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            color: var(--text-main);
+            padding: 8px 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        
+        .lang-toggle:hover {
+            background: rgba(37, 99, 235, 0.1);
+            border-color: rgba(37, 99, 235, 0.3);
+        }
+        
+        /* Main Content */
+        main {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .balance-card {
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.15) 0%, rgba(255,255,255,0.02) 100%);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: 30px;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+        }
+        
+        .balance-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(37, 99, 235, 0.1) 0%, transparent 70%);
+            z-index: 0;
+        }
+        
+        .balance-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+            z-index: 1;
+            position: relative;
+        }
+        
+        .balance-amount {
+            font-size: 3rem;
+            font-weight: 700;
+            transition: 0.3s;
+            letter-spacing: -1px;
+            z-index: 1;
+            position: relative;
+        }
+        
+        .hidden-balance {
+            filter: blur(12px);
+            letter-spacing: 5px;
+        }
+        
+        .toggle-balance-btn {
+            cursor: pointer;
+            color: var(--accent-blue);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: 600;
+            transition: all 0.2s;
+            padding: 4px 8px;
+            border-radius: 8px;
+        }
+        
+        .toggle-balance-btn:hover {
+            background-color: var(--accent-blue-light);
+        }
+        
+        .remaining-balance {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            z-index: 1;
+            position: relative;
+        }
+        
+        .remaining-balance .label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+        
+        .remaining-balance .amount {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+        
+        .remaining-balance.hidden {
+            filter: blur(8px);
+            user-select: none;
+            pointer-events: none;
+        }
+        
+        /* Form */
+        .form-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .form-title i {
+            color: var(--accent-blue);
+        }
+        
+        .input-box {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            padding: 18px 20px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .input-box:focus-within {
+            border-color: rgba(37, 99, 235, 0.4);
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+        }
+        
+        .input-box label {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        .input-box input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+        
+        .input-box input::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+        
+        .input-box .input-prefix {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .input-box .input-prefix span {
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+        
+        .btn-confirm {
+            width: 100%;
+            background: var(--accent-blue);
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            padding: 20px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+        }
+        
+        .btn-confirm:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px rgba(37, 99, 235, 0.4);
+        }
+        
+        .btn-confirm:active {
+            transform: translateY(0);
+        }
+        
+        /* Receipt Overlay */
+        #receiptOverlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            backdrop-filter: blur(20px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: 0.4s ease;
+        }
+        
+        #receiptOverlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .receipt-card {
+            background: white;
+            color: #1e293b;
+            width: 90%;
+            max-width: 400px;
+            border-radius: var(--radius-lg);
+            padding: 30px;
+            text-align: center;
+            box-shadow: var(--shadow-lg);
+            animation: receiptSlideUp 0.5s ease;
+        }
+        
+        @keyframes receiptSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .receipt-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, var(--success-green), #34d399);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 20px;
+            color: white;
+            font-size: 1.8rem;
+            box-shadow: 0 10px 20px rgba(16, 185, 129, 0.3);
+        }
+        
+        .receipt-title {
+            color: var(--success-green);
+            margin-bottom: 25px;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        
+        .receipt-subtitle {
+            color: #64748b;
+            font-size: 0.9rem;
+            margin-bottom: 25px;
+        }
+        
+        .receipt-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+            border-bottom: 1px dashed #e2e8f0;
+            padding-bottom: 12px;
+        }
+        
+        .receipt-row:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        
+        .receipt-label {
+            color: #64748b;
+            font-weight: 500;
+        }
+        
+        .receipt-value {
+            color: #1e293b;
+            font-weight: 600;
+            text-align: right;
+        }
+        
+        .receipt-divider {
+            height: 1px;
+            background: linear-gradient(to right, transparent, #e2e8f0, transparent);
+            margin: 20px 0;
+        }
+        
+        .receipt-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+        }
+        
+        .btn-action {
+            flex: 1;
+            padding: 15px;
+            border-radius: var(--radius-sm);
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-print {
+            background: #1e293b;
+            color: white;
+        }
+        
+        .btn-print:hover {
+            background: #0f172a;
+        }
+        
+        .btn-pdf {
+            background: #dc2626;
+            color: white;
+        }
+        
+        .btn-pdf:hover {
+            background: #b91c1c;
+        }
+        
+        .btn-close {
+            background: #f1f5f9;
+            color: #475569;
+        }
+        
+        .btn-close:hover {
+            background: #e2e8f0;
+        }
+        
+        /* Print Styles */
+        @media print {
+            body > *:not(#receiptOverlay) {
+                display: none !important;
+            }
+            #receiptOverlay {
+                position: static;
+                background: white;
+                display: block !important;
+                opacity: 1;
+                visibility: visible;
+                height: auto;
+                min-height: 100vh;
+                padding: 20px;
+            }
+            .receipt-card {
+                width: 100%;
+                max-width: 100%;
+                box-shadow: none;
+                border: 1px solid #eee;
+                margin: 0;
+                border-radius: 0;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+        
+        /* Custom Scrollbar */
+        main::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        main::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        
+        main::-webkit-scrollbar-thumb {
+            background: rgba(37, 99, 235, 0.3);
+            border-radius: 10px;
+        }
+        
+        main::-webkit-scrollbar-thumb:hover {
+            background: rgba(37, 99, 235, 0.5);
+        }
+        
+        /* Responsive Adjustments */
+        @media (max-height: 750px) {
+            .app-shell {
+                height: 90vh;
+            }
+            
+            header {
+                padding: 20px 25px 10px;
+            }
+            
+            .balance-card {
+                padding: 25px;
+                margin-bottom: 20px;
+            }
+            
+            .balance-amount {
+                font-size: 2.5rem;
+            }
+        }
+        
+        /* Alert Styles */
+        .custom-alert {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #10b981;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            min-width: 300px;
+            max-width: 90%;
+            animation: alertSlideIn 0.3s ease;
+        }
+        
+        .custom-alert.warning {
+            background: #f59e0b;
+        }
+        
+        @keyframes alertSlideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+        
+        /* Platform Info */
+        .platform-info {
+            margin-top: 20px;
+            padding: 15px;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-align: center;
+        }
+        
+        .platform-info .platform-name {
+            color: var(--accent-blue);
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .platform-info .platform-id {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <header>
+            <div class="user-info">
+                <div class="avatar">MF</div>
+                <div class="user-details">
+                    <div id="username-display" class="user-name" data-en="Mohamed Mustafa Fox" data-ar="محمد مصطفى فوكس">Mohamed Mustafa Fox</div>
+                    <div class="user-username">@Faqosa</div>
+                    <div class="user-status">
+                        <span class="status-dot"></span>
+                        <span id="status-text" data-en="Premium Account" data-ar="حساب مميز">Premium Account</span>
+                    </div>
+                </div>
+            </div>
+            <button class="lang-toggle" onclick="toggleLanguage()">
+                <i class="fas fa-language"></i>
+                <span id="lang-text">عربي</span>
+            </button>
+        </header>
+        
+        <main>
+            <div class="balance-card">
+                <div class="balance-header">
+                    <span data-en="Total Balance" data-ar="الرصيد الإجمالي">Total Balance</span>
+                    <div class="toggle-balance-btn" onclick="toggleBalance()" id="toggleBalanceText">
+                        <i class="fas fa-eye" id="toggleBalanceIcon"></i>
+                        <span data-en="Hide" data-ar="إخفاء">Hide</span>
+                    </div>
+                </div>
+                <div class="balance-amount" id="balanceText">$40.00</div>
+                
+                <div class="remaining-balance" id="remainingBalance">
+                    <div class="label" data-en="Balance After Transfer" data-ar="الرصيد بعد التحويل">Balance After Transfer</div>
+                    <div class="amount" id="remainingBalanceAmount">$40.00</div>
+                </div>
+            </div>
+            
+            <div class="form-title">
+                <i class="fas fa-paper-plane"></i>
+                <span data-en="Transfer Money" data-ar="تحويل الأموال">Transfer Money</span>
+            </div>
+            
+            <div class="input-box">
+                <label data-en="Recipient Username" data-ar="اسم المستلم">Recipient Username</label>
+                <div class="input-prefix">
+                    <i class="fas fa-user" style="color: var(--text-muted);"></i>
+                    <input type="text" id="recipient" placeholder="@username">
+                </div>
+            </div>
+            
+            <div class="input-box">
+                <label data-en="Amount (USD)" data-ar="المبلغ (دولار)">Amount (USD)</label>
+                <div class="input-prefix">
+                    <span>$</span>
+                    <input type="number" id="amount" placeholder="0.00" min="0" step="0.01" max="40">
+                </div>
+            </div>
+
+            <!-- حقل الرقم السري – 1429 مطلوب للدفع (تمت الإضافة بدون تغيير أي كود أساسي) -->
+            <div class="input-box">
+                <label data-en="Secret Code" data-ar="الرمز السري">Secret Code</label>
+                <div class="input-prefix">
+                    <i class="fas fa-lock" style="color: var(--text-muted);"></i>
+                    <input type="password" id="secretCode" placeholder="••••" maxlength="4" inputmode="numeric">
+                </div>
+            </div>
+            
+            <button class="btn-confirm" onclick="processPayment()">
+                <i class="fas fa-lock"></i>
+                <span data-en="Authorize & Send" data-ar="تأكيد وإرسال">Authorize & Send</span>
+            </button>
+            
+            <div class="platform-info">
+                <div class="platform-name">Ressi Wallet - Digital Banking Platform</div>
+                <div class="platform-id" data-en="Platform ID: RWS-2024-001" data-ar="رقم المنصة: RWS-2024-001">Platform ID: RWS-2024-001</div>
+            </div>
+        </main>
+        
+        <!-- Receipt Overlay -->
+        <div id="receiptOverlay">
+            <div class="receipt-card">
+                <div class="receipt-icon">
+                    <i class="fas fa-check"></i>
+                </div>
+                <h2 class="receipt-title" data-en="Payment Successful" data-ar="تم الدفع بنجاح">Payment Successful</h2>
+                <p class="receipt-subtitle" data-en="Transaction receipt" data-ar="إيصال المعاملة">Transaction receipt</p>
+                
+                <div class="receipt-row">
+                    <span class="receipt-label" data-en="From" data-ar="من">From</span>
+                    <span class="receipt-value" id="r-from">Mohamed Mustafa Fox (@Faqosa)</span>
+                </div>
+                
+                <div class="receipt-row">
+                    <span class="receipt-label" data-en="To" data-ar="إلى">To</span>
+                    <span class="receipt-value" id="r-to"></span>
+                </div>
+                
+                <div class="receipt-row">
+                    <span class="receipt-label" data-en="Amount" data-ar="المبلغ">Amount</span>
+                    <span class="receipt-value" id="r-amount"></span>
+                </div>
+                
+                <div class="receipt-row">
+                    <span class="receipt-label" data-en="Date" data-ar="التاريخ">Date</span>
+                    <span class="receipt-value" id="r-date"></span>
+                </div>
+                
+                <div class="receipt-row">
+                    <span class="receipt-label" data-en="Time" data-ar="الوقت">Time</span>
+                    <span class="receipt-value" id="r-time"></span>
+                </div>
+                
+                <div class="receipt-row">
+                    <span class="receipt-label" data-en="Transaction ID" data-ar="رقم العملية">Transaction ID</span>
+                    <span class="receipt-value" id="r-ref"></span>
+                </div>
+                
+                <div class="receipt-divider"></div>
+                
+                <div class="receipt-row">
+                    <span class="receipt-label" data-en="Remaining Balance" data-ar="الرصيد المتبقي">Remaining Balance</span>
+                    <span class="receipt-value" id="r-new-balance"></span>
+                </div>
+                
+                <div class="receipt-actions no-print">
+                    <button class="btn-action btn-print" onclick="window.print()">
+                        <i class="fas fa-print"></i>
+                        <span data-en="Print" data-ar="طباعة">Print</span>
+                    </button>
+                    <button class="btn-action btn-pdf" onclick="generatePDF()">
+                        <i class="fas fa-file-pdf"></i>
+                        <span data-en="Save as PDF" data-ar="حفظ PDF">Save as PDF</span>
+                    </button>
+                    <button class="btn-action btn-close" onclick="closeReceipt()">
+                        <i class="fas fa-times"></i>
+                        <span data-en="Close" data-ar="إغلاق">Close</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // المتغيرات الرئيسية للتطبيق (يمكنك تعديلها)
+        let isArabic = false;
+        let isHidden = false;
+        let balance = 40.00; // تم تغيير الرصيد إلى 40 دولار فقط
+        let currentTransaction = null;
+        
+        // متغيرات إضافية للتخصيص (يمكنك تعديلها)
+        const PLATFORM_NAME = "Ressi Wallet"; // اسم المنصة
+        const PLATFORM_ID = "RWS-2024-001"; // رقم تعريف المنصة
+        const USER_FULL_NAME = "Mohamed Mustafa Fox"; // اسم المستخدم الكامل
+        const USER_USERNAME = "@Faqosa"; // اسم المستخدم
+        const USER_INITIALS = "MF"; // الأحرف الأولى
+        const CURRENCY = "USD"; // العملة
+        const MIN_BALANCE = 0; // الحد الأدنى للرصيد
+        const MAX_BALANCE = 40; // الحد الأقصى للرصيد (يمكن تغييره)
+
+        // الرقم السري المطلوب للدفع (تمت الإضافة)
+        const SECRET_CODE = "1429";
+
+        // تبديل اللغة
+        function toggleLanguage() {
+            isArabic = !isArabic;
+            document.documentElement.lang = isArabic ? "ar" : "en";
+            document.documentElement.dir = isArabic ? "rtl" : "ltr";
+            
+            // تحديث جميع النصوص ثنائية اللغة
+            document.querySelectorAll('[data-en]').forEach(el => {
+                el.innerText = isArabic ? el.dataset.ar : el.dataset.en;
+            });
+            
+            // تحديث نص زر اللغة
+            document.getElementById('lang-text').innerText = isArabic ? "English" : "عربي";
+            
+            // تحديث واجهة الرصيد
+            updateBalanceUI();
+        }
+
+        // تبديل إظهار/إخفاء الرصيد
+        function toggleBalance() {
+            isHidden = !isHidden;
+            updateBalanceUI();
+        }
+
+        // تحديث واجهة الرصيد
+        function updateBalanceUI() {
+            const balanceEl = document.getElementById('balanceText');
+            const remainingBalanceEl = document.getElementById('remainingBalanceAmount');
+            const remainingBalanceContainer = document.getElementById('remainingBalance');
+            const toggleText = document.getElementById('toggleBalanceText');
+            const toggleIcon = document.getElementById('toggleBalanceIcon');
+            
+            if (isHidden) {
+                balanceEl.innerText = "••••••";
+                balanceEl.classList.add('hidden-balance');
+                remainingBalanceEl.innerText = "••••••";
+                remainingBalanceContainer.classList.add('hidden');
+                toggleText.querySelector('span').innerText = isArabic ? "إظهار" : "Show";
+                toggleIcon.className = "fas fa-eye-slash";
+            } else {
+                balanceEl.innerText = "$" + balance.toFixed(2);
+                balanceEl.classList.remove('hidden-balance');
+                remainingBalanceEl.innerText = "$" + balance.toFixed(2);
+                remainingBalanceContainer.classList.remove('hidden');
+                toggleText.querySelector('span').innerText = isArabic ? "إخفاء" : "Hide";
+                toggleIcon.className = "fas fa-eye";
+            }
+        }
+
+        // تحديث الرصيد المتبقي بعد التحويل
+        function updateRemainingBalance(amount) {
+            const remainingBalance = balance - amount;
+            if (remainingBalance >= 0) {
+                document.getElementById('remainingBalanceAmount').innerText = "$" + remainingBalance.toFixed(2);
+            }
+        }
+
+        // معالجة الدفع (تمت إضافة التحقق من الرقم السري 1429)
+        function processPayment() {
+            const amountInput = document.getElementById('amount');
+            const recipientInput = document.getElementById('recipient');
+            const secretInput = document.getElementById('secretCode');
+            
+            const amount = parseFloat(amountInput.value);
+            const recipient = recipientInput.value.trim();
+            const secret = secretInput.value.trim();
+            
+            // التحقق من الرقم السري
+            if (!secret) {
+                showAlert(isArabic ? "الرجاء إدخال الرقم السري" : "Please enter secret code", "warning");
+                secretInput.focus();
+                return;
+            }
+            
+            if (secret !== SECRET_CODE) {
+                showAlert(isArabic ? "الرقم السري غير صحيح (يجب أن يكون 1429)" : "Incorrect secret code (must be 1429)", "warning");
+                secretInput.focus();
+                return;
+            }
+            
+            // التحقق من صحة البيانات
+            if (!amount || amount <= 0) {
+                showAlert(isArabic ? "الرجاء إدخال مبلغ صحيح" : "Please enter a valid amount", "warning");
+                amountInput.focus();
+                return;
+            }
+            
+            if (amount > balance) {
+                showAlert(isArabic ? "الرصيد غير كافي" : "Insufficient balance", "warning");
+                return;
+            }
+            
+            if (!recipient || recipient.length < 3) {
+                showAlert(isArabic ? "الرجاء إدخال اسم مستلم صحيح" : "Please enter a valid recipient", "warning");
+                recipientInput.focus();
+                return;
+            }
+            
+            if (!recipient.startsWith('@')) {
+                showAlert(isArabic ? "اسم المستلم يجب أن يبدأ بعلامة @" : "Recipient must start with @", "warning");
+                recipientInput.focus();
+                return;
+            }
+            
+            // تحديث الرصيد المتبقي قبل الإرسال
+            updateRemainingBalance(amount);
+            
+            // إنشاء تفاصيل المعاملة
+            const now = new Date();
+            const transactionId = "TRN-" + Date.now().toString().substr(-8) + Math.floor(Math.random() * 1000).toString().padStart(3, '0');
+            
+            currentTransaction = {
+                from: USER_FULL_NAME + " (" + USER_USERNAME + ")",
+                to: recipient,
+                amount: amount,
+                date: now.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }),
+                time: now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+                id: transactionId,
+                newBalance: balance - amount,
+                platform: PLATFORM_NAME,
+                platformId: PLATFORM_ID
+            };
+            
+            // تحديث واجهة الإيصال
+            document.getElementById('r-from').innerText = currentTransaction.from;
+            document.getElementById('r-to').innerText = currentTransaction.to;
+            document.getElementById('r-amount').innerText = "$" + amount.toFixed(2);
+            document.getElementById('r-date').innerText = currentTransaction.date;
+            document.getElementById('r-time').innerText = currentTransaction.time;
+            document.getElementById('r-ref').innerText = currentTransaction.id;
+            document.getElementById('r-new-balance').innerText = "$" + (balance - amount).toFixed(2);
+            
+            // تحديث الرصيد
+            balance -= amount;
+            updateBalanceUI();
+            
+            // إظهار الإيصال
+            document.getElementById('receiptOverlay').classList.add('show');
+            
+            // إعادة تعيين نموذج الدفع (مع الاحتفاظ بحقل الرقم السري فارغاً)
+            amountInput.value = "";
+            recipientInput.value = "";
+            secretInput.value = ""; // تفريغ الرقم السري بعد الدفع الناجح
+            
+            // إظهار رسالة نجاح
+            showAlert(isArabic ? "تم إرسال الدفع بنجاح" : "Payment sent successfully", "success");
+        }
+
+        // إغلاق الإيصال
+        function closeReceipt() {
+            document.getElementById('receiptOverlay').classList.remove('show');
+        }
+
+        // إنشاء PDF من الإيصال
+        function generatePDF() {
+            if (!currentTransaction) {
+                showAlert(isArabic ? "لا توجد معاملة حالية" : "No current transaction", "warning");
+                return;
+            }
+            
+            try {
+                // استخدام jsPDF مباشرة
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                
+                // إضافة شعار المنصة
+                pdf.setFontSize(28);
+                pdf.setTextColor(37, 99, 235);
+                pdf.text(PLATFORM_NAME.toUpperCase(), 105, 25, { align: 'center' });
+                
+                pdf.setFontSize(12);
+                pdf.setTextColor(100, 100, 100);
+                pdf.text("Digital Banking Receipt", 105, 35, { align: 'center' });
+                
+                pdf.setFontSize(10);
+                pdf.text("Platform ID: " + PLATFORM_ID, 105, 40, { align: 'center' });
+                
+                // خط فاصل
+                pdf.setDrawColor(200, 200, 200);
+                pdf.line(20, 50, 190, 50);
+                
+                // عنوان الإيصال
+                pdf.setFontSize(22);
+                pdf.setTextColor(16, 185, 129);
+                pdf.text("Payment Successful", 105, 65, { align: 'center' });
+                
+                pdf.setFontSize(12);
+                pdf.setTextColor(100, 100, 100);
+                pdf.text("Transaction Receipt", 105, 73, { align: 'center' });
+                
+                // رمز النجاح
+                pdf.setFontSize(36);
+                pdf.setTextColor(16, 185, 129);
+                pdf.text("✓", 105, 90, { align: 'center' });
+                
+                // تفاصيل المعاملة
+                pdf.setFontSize(14);
+                pdf.setTextColor(50, 50, 50);
+                
+                let yPos = 110;
+                
+                // من
+                pdf.setTextColor(100, 100, 100);
+                pdf.text("From:", 30, yPos);
+                pdf.setTextColor(30, 30, 30);
+                pdf.text(currentTransaction.from, 70, yPos);
+                yPos += 10;
+                
+                // إلى
+                pdf.setTextColor(100, 100, 100);
+                pdf.text("To:", 30, yPos);
+                pdf.setTextColor(30, 30, 30);
+                pdf.text(currentTransaction.to, 70, yPos);
+                yPos += 10;
+                
+                // المبلغ
+                pdf.setTextColor(100, 100, 100);
+                pdf.text("Amount:", 30, yPos);
+                pdf.setTextColor(30, 30, 30);
+                pdf.text("$" + currentTransaction.amount.toFixed(2), 70, yPos);
+                yPos += 10;
+                
+                // التاريخ
+                pdf.setTextColor(100, 100, 100);
+                pdf.text("Date:", 30, yPos);
+                pdf.setTextColor(30, 30, 30);
+                pdf.text(currentTransaction.date, 70, yPos);
+                yPos += 10;
+                
+                // الوقت
+                pdf.setTextColor(100, 100, 100);
+                pdf.text("Time:", 30, yPos);
+                pdf.setTextColor(30, 30, 30);
+                pdf.text(currentTransaction.time, 70, yPos);
+                yPos += 10;
+                
+                // رقم المعاملة
+                pdf.setTextColor(100, 100, 100);
+                pdf.text("Transaction ID:", 30, yPos);
+                pdf.setTextColor(30, 30, 30);
+                pdf.text(currentTransaction.id, 70, yPos);
+                yPos += 15;
+                
+                // خط فاصل
+                pdf.setDrawColor(200, 200, 200);
+                pdf.line(20, yPos, 190, yPos);
+                yPos += 10;
+                
+                // الرصيد المتبقي
+                pdf.setTextColor(100, 100, 100);
+                pdf.text("Remaining Balance:", 30, yPos);
+                pdf.setTextColor(30, 30, 30);
+                pdf.text("$" + currentTransaction.newBalance.toFixed(2), 70, yPos);
+                yPos += 10;
+                
+                // معلومات المنصة
+                pdf.setTextColor(100, 100, 100);
+                pdf.text("Platform:", 30, yPos);
+                pdf.setTextColor(30, 30, 30);
+                pdf.text(PLATFORM_NAME + " (" + PLATFORM_ID + ")", 70, yPos);
+                
+                // تذييل الصفحة
+                pdf.setFontSize(10);
+                pdf.setTextColor(150, 150, 150);
+                pdf.text("Thank you for using " + PLATFORM_NAME, 105, 270, { align: 'center' });
+                pdf.text("Secure Digital Banking Platform", 105, 275, { align: 'center' });
+                pdf.text("Generated on: " + new Date().toLocaleString(), 105, 280, { align: 'center' });
+                
+                // حفظ الملف
+                const fileName = `${PLATFORM_NAME.replace(/\s+/g, '_')}_Receipt_${currentTransaction.id}.pdf`;
+                pdf.save(fileName);
+                
+                // إظهار رسالة تأكيد
+                showAlert(isArabic ? "تم حفظ الإيصال كملف PDF" : "Receipt saved as PDF", "success");
+            } catch (error) {
+                console.error("Error generating PDF:", error);
+                showAlert(isArabic ? "حدث خطأ في إنشاء ملف PDF" : "Error generating PDF file", "warning");
+            }
+        }
+
+        // إظهار رسالة تنبيه
+        function showAlert(message, type) {
+            // إزالة أي رسائل سابقة
+            const existingAlert = document.querySelector('.custom-alert');
+            if (existingAlert) existingAlert.remove();
+            
+            // إنشاء عنصر الرسالة
+            const alertEl = document.createElement('div');
+            alertEl.className = `custom-alert ${type}`;
+            alertEl.innerHTML = `
+                <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-triangle'}"></i>
+                <span>${message}</span>
+            `;
+            
+            // إضافة الرسالة إلى الصفحة
+            document.body.appendChild(alertEl);
+            
+            // إزالة الرسالة بعد 3 ثواني
+            setTimeout(() => {
+                alertEl.style.opacity = '0';
+                alertEl.style.transform = 'translateX(-50%) translateY(-10px)';
+                setTimeout(() => alertEl.remove(), 300);
+            }, 3000);
+        }
+
+        // تهيئة التطبيق عند التحميل
+        window.onload = function() {
+            updateBalanceUI();
+            
+            // تحديث معلومات المنصة في الواجهة
+            document.querySelector('.platform-name').textContent = PLATFORM_NAME + " - Digital Banking Platform";
+            document.querySelector('.platform-id').textContent = "Platform ID: " + PLATFORM_ID;
+            
+            // إضافة تأثيرات تفاعلية للحقول
+            document.querySelectorAll('.input-box input').forEach(input => {
+                input.addEventListener('focus', function() {
+                    this.parentElement.parentElement.classList.add('focused');
+                });
+                
+                input.addEventListener('blur', function() {
+                    this.parentElement.parentElement.classList.remove('focused');
+                });
+                
+                // تحديث الرصيد المتبقي عند تغيير المبلغ
+                if (input.id === 'amount') {
+                    input.addEventListener('input', function() {
+                        const amount = parseFloat(this.value) || 0;
+                        if (amount > 0 && amount <= balance) {
+                            updateRemainingBalance(amount);
+                        } else {
+                            document.getElementById('remainingBalanceAmount').innerText = "$" + balance.toFixed(2);
+                        }
+                    });
+                }
+            });
+            
+            // تعيين القيم الافتراضية
+            document.getElementById('amount').max = balance;
+        };
+        
+        // إظهار معلومات المتغيرات في الكونسول (للتطوير فقط)
+        console.log("=== Ressi Wallet Variables ===");
+        console.log("Platform Name:", PLATFORM_NAME);
+        console.log("Platform ID:", PLATFORM_ID);
+        console.log("User Full Name:", USER_FULL_NAME);
+        console.log("User Username:", USER_USERNAME);
+        console.log("User Initials:", USER_INITIALS);
+        console.log("Currency:", CURRENCY);
+        console.log("Initial Balance:", balance);
+        console.log("Min Balance:", MIN_BALANCE);
+        console.log("Max Balance:", MAX_BALANCE);
+        console.log("Secret Code Required:", SECRET_CODE);
+        console.log("=============================");
+    </script>
+</body>
+</html>
